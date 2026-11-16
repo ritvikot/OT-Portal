@@ -176,7 +176,6 @@
       "16-November-26", "17-November-26", "18-November-26", "19-November-26", "20-November-26"
     ];
 
-    // Col A se Col O tak exact order[cite: 15, 16]
     const payCols = [
       { idx: 0, label: "ASSOCIATE ID" },
       { idx: 2, label: "FIRST NAME" },
@@ -271,20 +270,21 @@
       }
 
       try {
+        // HR_Data tab se OT data fetch hoga
         const [otData, payData] = await Promise.all([
-          fetchGViz(SHEET_OT_ID, 'Data'),
+          fetchGViz(SHEET_OT_ID, 'HR_Data'),
           fetchGViz(SHEET_PAY_ID, 'Sheet1')
         ]);
 
-        // 1. OT Sheet match
+        // 1. HR_Data Sheet match (Col B = EMP ID, Col C = Casper ID)
         let otRow = null;
         if (otData && otData.rows) {
           for (let i = 0; i < otData.rows.length; i++) {
             const r = otData.rows[i];
             if (!r || !r.c) continue;
-            const c0 = String(r.c[0] ? (r.c[0].f || r.c[0].v || '') : '').trim();
-            const c1 = String(r.c[1] ? (r.c[1].f || r.c[1].v || '') : '').trim();
-            if (c0.toLowerCase() === queryId.toLowerCase() || c1.toLowerCase() === queryId.toLowerCase()) {
+            const empId = String(r.c[1] ? (r.c[1].f || r.c[1].v || '') : '').trim();
+            const casperId = String(r.c[2] ? (r.c[2].f || r.c[2].v || '') : '').trim();
+            if (empId.toLowerCase() === queryId.toLowerCase() || casperId.toLowerCase() === queryId.toLowerCase()) {
               otRow = r;
               break;
             }
@@ -318,12 +318,12 @@
           return;
         }
 
-        const name = (payRow && payRow.c && payRow.c[2] ? (payRow.c[2].f || payRow.c[2].v) : '') || 
-                     (otRow && otRow.c && otRow.c[3] ? (otRow.c[3].f || otRow.c[3].v) : '') || 'Employee Details';
+        const name = (otRow && otRow.c && otRow.c[3] ? (otRow.c[3].f || otRow.c[3].v) : '') || 
+                     (payRow && payRow.c && payRow.c[2] ? (payRow.c[2].f || payRow.c[2].v) : '') || 'Employee Details';
         setText('dispName', String(name));
         setText('dispId', "Searched ID: " + queryId);
 
-        // Render OT Tab
+        // Render OT Tab (from HR_Data)
         const otDateBody = document.getElementById('otDateWiseBody');
         let otDateHtml = '';
         let totalOtCount = 0;
@@ -332,13 +332,16 @@
         if (otRow && otRow.c) {
           for (let i = 0; i < CYCLE_DATES.length; i++) {
             const dateLabel = CYCLE_DATES[i];
-            const colIndex = 5 + i;
+            const colIndex = 5 + i; // Col F se dates shuru
             const cell = otRow.c[colIndex];
             const cellVal = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== null && cell.v !== undefined ? cell.v : '')) : '';
             const numVal = parseFloat(cellVal) || 0;
             const isOt = numVal > 0;
 
-            if (isOt) otDaysCount++;
+            if (isOt) {
+              otDaysCount++;
+              totalOtCount += numVal;
+            }
 
             otDateHtml += '<tr class="' + (isOt ? 'has-ot' : '') + '">' +
               '<td>' + (i + 1) + '</td>' +
@@ -347,8 +350,16 @@
               '<td>' + (isOt ? '<span class="badge-ot">OT Added</span>' : '<span style="color:#94a3b8;">-</span>') + '</td>' +
             '</tr>';
           }
-          const lastCell = otRow.c[otRow.c.length - 1];
-          totalOtCount = lastCell ? (lastCell.f || lastCell.v || 0) : 0;
+
+          // Agar sheet ke last column mein Total likha hai toh woh lein, warna calculated sum dikhayein
+          const lastColIndex = 5 + CYCLE_DATES.length;
+          const lastCell = otRow.c[lastColIndex];
+          const sheetTotal = lastCell ? (lastCell.f || lastCell.v) : null;
+          if (sheetTotal !== null && sheetTotal !== undefined && String(sheetTotal).trim() !== '') {
+            totalOtCount = sheetTotal;
+          } else {
+            totalOtCount = Number.isInteger(totalOtCount) ? totalOtCount : totalOtCount.toFixed(1);
+          }
         } else {
           otDateHtml = '<tr><td colspan="4" style="text-align:center;">Koi OverTime record nahi mila.</td></tr>';
         }
@@ -385,10 +396,6 @@
             return cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== null && cell.v !== undefined ? cell.v : 0);
           };
 
-          // Col G (Index 6) -> Night Shift[cite: 16]
-          // Col H (Index 7) -> Food Allowance[cite: 15, 16]
-          // Col J (Index 9) -> Active Bonus[cite: 15, 16]
-          // Col F (Index 5) -> Female Attendance Incentive[cite: 16]
           setText('cardNight', "₹" + getAmt(6));
           setText('cardFood', "₹" + getAmt(7));
           setText('cardBonus', "₹" + getAmt(9));

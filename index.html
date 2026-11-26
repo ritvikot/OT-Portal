@@ -168,12 +168,12 @@
     const SHEET_PAY_ID = '1EZm6Kyrp6h4rUBuUv0l7HHd3IRQvqT2-10xs4YzyML0';
 
     const CYCLE_DATES = [
-      "21-October-26", "22-October-26", "23-October-26", "24-October-26", "25-October-26",
-      "26-October-26", "27-October-26", "28-October-26", "29-October-26", "30-October-26", "31-October-26",
-      "1-November-26", "2-November-26", "3-November-26", "4-November-26", "5-November-26",
-      "6-November-26", "7-November-26", "8-November-26", "9-November-26", "10-November-26",
-      "11-November-26", "12-November-26", "13-November-26", "14-November-26", "15-November-26",
-      "16-November-26", "17-November-26", "18-November-26", "19-November-26", "20-November-26"
+      "21-November-26", "22-November-26", "23-November-26", "24-November-26", "25-November-26",
+      "26-November-26", "27-November-26", "28-November-26", "29-November-26", "30-November-26",
+      "1-December-26", "2-December-26", "3-December-26", "4-December-26", "5-December-26",
+      "6-December-26", "7-December-26", "8-December-26", "9-December-26", "10-December-26",
+      "11-December-26", "12-December-26", "13-December-26", "14-December-26", "15-December-26",
+      "16-December-26", "17-December-26", "18-December-26", "19-December-26", "20-December-26"
     ];
 
     const payCols = [
@@ -236,7 +236,7 @@
           if (parts.length >= 3) {
             const y = parts[0].trim();
             const m = String(parseInt(parts[1].trim()) + 1).padStart(2, '0');
-            const d = String(parts[2].trim()).padStart(2, '0');
+            const d = String(parseInt(parts[2].trim())).padStart(2, '0');
             return `${d}-${m}-${y}`;
           }
         }

@@ -3,37 +3,226 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Flappy Bird - Employee Portal</title>
+  <title>Flappy Bird - OT Portal</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body {
-      background: #0d1321;
-      color: #fff;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
       font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      padding: 12px;
     }
-    .top-bar {
-      width: 100%;
-      max-width: 360px;
+    #topBar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      z-index: 10;
     }
     .back-btn {
-      background: #2563eb;
+      background: #f97316;
       color: #fff;
       text-decoration: none;
       padding: 8px 14px;
       border-radius: 8px;
-      font-size: 14px;
       font-weight: 600;
+      font-size: 14px;
     }
-    .scores { font-size: 14px; font-weight: 600; color: #f59e0b; }
+    .score-box {
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 15px;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
     canvas {
-      background: linear-gradient(#38
+      display: block;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 100%);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="topBar">
+    <a href="index.html" class="back-btn">← Back to Portal</a>
+    <div class="score-box">Score: <span id="score">0</span> | Best: <span id="best">0</span></div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("score");
+      const bestEl = document.getElementById("best");
+
+      function resizeCanvas() {
+        canvas.width = Math.min(window.innerWidth - 24, 420);
+        canvas.height = Math.min(window.innerHeight - 90, 640);
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      let bestScore = Number(localStorage.getItem("flappy_best") || 0);
+      bestEl.textContent = bestScore;
+
+      let bird = { x: 70, y: canvas.height / 2, r: 15, vy: 0 };
+      const gravity = 0.42;
+      const jumpStrength = -7.5;
+      let pipes = [];
+      let frame = 0;
+      let score = 0;
+      let state = "START"; // START, PLAYING, OVER
+
+      function resetGame() {
+        bird.y = canvas.height / 2;
+        bird.vy = 0;
+        pipes = [];
+        frame = 0;
+        score = 0;
+        scoreEl.textContent = "0";
+        state = "PLAYING";
+      }
+
+      function flap() {
+        if (state === "START" || state === "OVER") {
+          resetGame();
+        }
+        bird.vy = jumpStrength;
+      }
+
+      window.addEventListener("pointerdown", (e) => {
+        if (e.target.tagName !== "A") {
+          e.preventDefault();
+          flap();
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "ArrowUp") {
+          e.preventDefault();
+          flap();
+        }
+      });
+
+      function update() {
+        if (state !== "PLAYING") return;
+
+        frame++;
+        bird.vy += gravity;
+        bird.y += bird.vy;
+
+        if (frame % 95 === 0) {
+          const gap = 145;
+          const minTop = 50;
+          const maxTop = Math.max(minTop + 20, canvas.height - gap - 60);
+          const topHeight = Math.floor(Math.random() * (maxTop - minTop)) + minTop;
+          pipes.push({
+            x: canvas.width,
+            w: 52,
+            top: topHeight,
+            bottom: topHeight + gap,
+            passed: false
+          });
+        }
+
+        for (let i = pipes.length - 1; i >= 0; i--) {
+          let p = pipes[i];
+          p.x -= 2.8;
+
+          if (!p.passed && p.x + p.w < bird.x) {
+            p.passed = true;
+            score++;
+            scoreEl.textContent = score;
+            if (score > bestScore) {
+              bestScore = score;
+              localStorage.setItem("flappy_best", bestScore);
+              bestEl.textContent = bestScore;
+            }
+          }
+
+          if (
+            bird.x + bird.r > p.x &&
+            bird.x - bird.r < p.x + p.w &&
+            (bird.y - bird.r < p.top || bird.y + bird.r > p.bottom)
+          ) {
+            state = "OVER";
+          }
+
+          if (p.x + p.w < 0) pipes.splice(i, 1);
+        }
+
+        if (bird.y + bird.r > canvas.height || bird.y - bird.r < 0) {
+          state = "OVER";
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Pipes
+        ctx.fillStyle = "#16a34a";
+        pipes.forEach((p) => {
+          ctx.fillRect(p.x, 0, p.w, p.top);
+          ctx.fillRect(p.x, p.bottom, p.w, canvas.height - p.bottom);
+        });
+
+        // Bird
+        ctx.beginPath();
+        ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#facc15";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#854d0e";
+        ctx.stroke();
+
+        // Overlay messages
+        if (state === "START" || state === "OVER") {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.font = "bold 24px system-ui";
+          ctx.fillText(
+            state === "START" ? "Tap to Start" : "Game Over!",
+            canvas.width / 2,
+            canvas.height / 2 - 10
+          );
+          ctx.font = "16px system-ui";
+          ctx.fillText(
+            state === "START" ? "Screen par tap karke udayein" : "Dobara khelne ke liye tap karein",
+            canvas.width / 2,
+            canvas.height / 2 + 22
+          );
+        }
+      }
+
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+      loop();
+    });
+  </script>
+</body>
+</html>

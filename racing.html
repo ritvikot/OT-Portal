@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Car Racing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 15px;
+      touch-action: manipulation;
+    }
+    .header {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .back-btn {
+      background: #334155;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .scores { font-size: 15px; font-weight: bold; color: #facc15; }
+    canvas {
+      background: #334155;
+      border: 3px solid #facc15;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .btn {
+      flex: 1;
+      background: #1e293b;
+      border: 2px solid #facc15;
+      color: #facc15;
+      font-size: 22px;
+      font-weight: bold;
+      padding: 14px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn:active { background: #facc15; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-btn">← Portal</a>
+    <div class="scores">Score: <span id="score">0</span> | Best: <span id="best">0</span></div>
+  </div>
+  <canvas id="road" width="320" height="440"></canvas>
+  <div class="controls">
+    <div class="btn" onclick="moveLeft()">◀ LEFT</div>
+    <div class="btn" onclick="moveRight()">RIGHT ▶</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("road");
+    const ctx = canvas.getContext("2d");
+    const lanes = [45, 138, 232];
+    let currentLane = 1;
+    let enemies = [];
+    let score = 0;
+    let speed = 5;
+    let lineOffset = 0;
+    let gameOver = false;
+    let best = localStorage.getItem("racing_best") || 0;
+    document.getElementById("best").innerText = best;
+
+    function moveLeft() { if (currentLane > 0) currentLane--; }
+    function moveRight() { if (currentLane < 2) currentLane++; }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") moveLeft();
+      if (e.key === "ArrowRight") moveRight();
+    });
+
+    function drawCar(x, y, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, 44, 75, 8);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(x + 6, y + 14, 32, 16);
+      ctx.fillRect(x + 6, y + 50, 32, 12);
+    }
+
+    function resetGame() {
+      enemies = [];
+      score = 0;
+      speed = 5;
+      currentLane = 1;
+      gameOver = false;
+      document.getElementById("score").innerText = score;
+      loop();
+    }
+
+    let frame = 0;
+    function loop() {
+      if (gameOver) return;
+      frame++;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([25, 25]);
+      lineOffset = (lineOffset + speed) % 50;
+      ctx.lineDashOffset = -lineOffset;
+      ctx.beginPath();
+      ctx.moveTo(110, 0); ctx.lineTo(110, canvas.height);
+      ctx.moveTo(210, 0); ctx.lineTo(210, canvas.height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (frame % 55 === 0) {
+        const lane = Math.floor(Math.random() * 3);
+        enemies.push({ lane: lane, y: -80, color: ["#ef4444", "#3b82f6", "#a855f7"][lane] });
+      }
+
+      const playerX = lanes[currentLane];
+      const playerY = 345;
+      drawCar(playerX, playerY, "#facc15");
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        let e = enemies[i];
+        e.y += speed;
+        const ex = lanes[e.lane];
+        drawCar(ex, e.y, e.color);
+
+        if (e.lane === currentLane && e.y + 70 > playerY && e.y < playerY + 70) {
+          gameOver = true;
+          setTimeout(() => {
+            alert("Crash! Score: " + score);
+            resetGame();
+          }, 50);
+          return;
+        }
+
+        if (e.y > canvas.height) {
+          enemies.splice(i, 1);
+          score++;
+          document.getElementById("score").innerText = score;
+          if (score % 5 === 0) speed += 0.4;
+          if (score > best) {
+            best = score;
+            localStorage.setItem("racing_best", best);
+            document.getElementById("best").innerText = best;
+          }
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>

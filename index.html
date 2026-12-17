@@ -282,6 +282,13 @@
       if (el) el.innerText = text;
     }
 
+    function formatMoney(cell) {
+      const val = formatCellVal(cell);
+      if (val === '-' || val === '') return '₹0';
+      const str = String(val).trim();
+      return str.startsWith('₹') ? str : '₹' + str;
+    }
+
     async function runSearch() {
       const queryId = document.getElementById('empIdInput').value.trim();
       const err = document.getElementById('errorNotice');
@@ -302,7 +309,6 @@
       }
 
       try {
-        // HR_Data tab se OT data fetch hoga
         const [otData, payData] = await Promise.all([
           fetchGViz(SHEET_OT_ID, 'HR_Data'),
           fetchGViz(SHEET_PAY_ID, 'Sheet1')
@@ -383,7 +389,6 @@
             '</tr>';
           }
 
-          // Agar sheet ke last column mein Total likha hai toh woh lein, warna calculated sum dikhayein
           const lastColIndex = 5 + CYCLE_DATES.length;
           const lastCell = otRow.c[lastColIndex];
           const sheetTotal = lastCell ? (lastCell.f || lastCell.v) : null;
@@ -406,4 +411,50 @@
 
         if (payHead) {
           let payH = '<tr>';
-          payCols.forEach(
+          payCols.forEach(col => {
+            payH += '<th>' + col.label + '</th>';
+          });
+          payH += '</tr>';
+          payHead.innerHTML = payH;
+        }
+
+        if (payBody) {
+          if (payRow && payRow.c) {
+            let payR = '<tr>';
+            payCols.forEach(col => {
+              payR += '<td>' + formatCellVal(payRow.c[col.idx]) + '</td>';
+            });
+            payR += '</tr>';
+            payBody.innerHTML = payR;
+
+            setText('cardFemaleInc', formatMoney(payRow.c[5]));
+            setText('cardNight', formatMoney(payRow.c[6]));
+            setText('cardFood', formatMoney(payRow.c[7]));
+            setText('cardBonus', formatMoney(payRow.c[9]));
+          } else {
+            payBody.innerHTML = '<tr><td colspan="' + payCols.length + '" style="text-align:center;">Koi Payroll record nahi mila.</td></tr>';
+            setText('cardFemaleInc', '₹0');
+            setText('cardNight', '₹0');
+            setText('cardFood', '₹0');
+            setText('cardBonus', '₹0');
+          }
+        }
+
+        document.getElementById('searchBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+      } catch (error) {
+        console.error(error);
+        if (err) {
+          err.innerText = "Data load karne mein error aaya. Thodi der baad try karein.";
+          err.style.display = 'block';
+        }
+      } finally {
+        if (btn) {
+          btn.innerText = 'View Details';
+          btn.disabled = false;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

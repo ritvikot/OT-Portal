@@ -58,6 +58,10 @@
     .btn-game:active { transform: scale(0.99); }
     .btn-game-inline { width: auto; padding: 9px 18px; margin-top: 0 !important; font-size: 0.85rem; }
 
+    .btn-whatsapp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; background: #16a34a; color: #ffffff; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; transition: background 0.2s, transform 0.1s; }
+    .btn-whatsapp:hover { background: #15803d; }
+    .btn-whatsapp:active { transform: scale(0.99); }
+
     .social-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; color: #e1306c; margin-top: 18px; transition: opacity 0.2s; }
     .social-link:hover { opacity: 0.8; }
     .social-link i { font-size: 1.1rem; }
@@ -165,6 +169,9 @@
       </div>
 
       <div class="dashboard-footer">
+        <a id="reportOtBtn" href="https://wa.me/918433282547" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+          <i class="fa-brands fa-whatsapp"></i> Report OT Issue
+        </a>
         <a href="games.html" class="btn-game btn-game-inline">
           <i class="fa-solid fa-gamepad"></i> Play Games
         </a>
@@ -179,6 +186,7 @@
   <script>
     const SHEET_OT_ID = '1wL36ZedH-wVc7NVTiBzwPGTxYy-8fPCEnUebPmrMZQ0';
     const SHEET_PAY_ID = '1EZm6Kyrp6h4rUBuUv0l7HHd3IRQvqT2-10xs4YzyML0';
+    const WHATSAPP_NUMBER = '918433282547';
 
     const CYCLE_DATES = [
       "21-November-26", "22-November-26", "23-November-26", "24-November-26", "25-November-26",
@@ -342,6 +350,13 @@
         setText('dispName', String(name));
         setText('dispId', "Searched ID: " + queryId);
 
+        // Update WhatsApp Report OT Issue link with auto-filled Name & ID
+        const reportBtn = document.getElementById('reportOtBtn');
+        if (reportBtn) {
+          const waMsg = `Hello, mujhe apne OT data mein issue report karna hai.\nName: ${name}\nID: ${queryId}\nDate & Issue: `;
+          reportBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+        }
+
         // Render OT Tab (from HR_Data)
         const otDateBody = document.getElementById('otDateWiseBody');
         let otDateHtml = '';
@@ -366,4 +381,76 @@
               '<td>' + (i + 1) + '</td>' +
               '<td><strong>' + dateLabel + '</strong></td>' +
               '<td>' + (cellVal !== '' && cellVal !== 0 ? cellVal + ' Hrs' : (numVal > 0 ? numVal + ' Hrs' : '-')) + '</td>' +
-              '<td>' + (isOt ? '<span class="badge-ot">
+              '<td>' + (isOt ? '<span class="badge-ot">OT Added</span>' : '<span style="color:#94a3b8;">-</span>') + '</td>' +
+            '</tr>';
+          }
+
+          const lastColIndex = 5 + CYCLE_DATES.length;
+          const lastCell = otRow.c[lastColIndex];
+          const sheetTotal = lastCell ? (lastCell.f || lastCell.v) : null;
+          if (sheetTotal !== null && sheetTotal !== undefined && String(sheetTotal).trim() !== '') {
+            totalOtCount = sheetTotal;
+          } else {
+            totalOtCount = Number.isInteger(totalOtCount) ? totalOtCount : totalOtCount.toFixed(1);
+          }
+        } else {
+          otDateHtml = '<tr><td colspan="4" style="text-align:center;">Koi OverTime record nahi mila.</td></tr>';
+        }
+
+        if (otDateBody) otDateBody.innerHTML = otDateHtml;
+        setText('cardOT', totalOtCount + " Hrs");
+        setText('cardOTDays', otDaysCount + " Days");
+
+        // Render Payroll Tab
+        const payHead = document.getElementById('payHead');
+        const payBody = document.getElementById('payBody');
+
+        if (payHead) {
+          let payH = '<tr>';
+          payCols.forEach(col => {
+            payH += '<th>' + col.label + '</th>';
+          });
+          payH += '</tr>';
+          payHead.innerHTML = payH;
+        }
+
+        if (payBody) {
+          if (payRow && payRow.c) {
+            let payR = '<tr>';
+            payCols.forEach(col => {
+              payR += '<td>' + formatCellVal(payRow.c[col.idx]) + '</td>';
+            });
+            payR += '</tr>';
+            payBody.innerHTML = payR;
+
+            setText('cardFemaleInc', formatMoney(payRow.c[5]));
+            setText('cardNight', formatMoney(payRow.c[6]));
+            setText('cardFood', formatMoney(payRow.c[7]));
+            setText('cardBonus', formatMoney(payRow.c[9]));
+          } else {
+            payBody.innerHTML = '<tr><td colspan="' + payCols.length + '" style="text-align:center;">Koi Payroll record nahi mila.</td></tr>';
+            setText('cardFemaleInc', '₹0');
+            setText('cardNight', '₹0');
+            setText('cardFood', '₹0');
+            setText('cardBonus', '₹0');
+          }
+        }
+
+        document.getElementById('searchBox').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+      } catch (error) {
+        console.error(error);
+        if (err) {
+          err.innerText = "Data load karne mein error aaya. Thodi der baad try karein.";
+          err.style.display = 'block';
+        }
+      } finally {
+        if (btn) {
+          btn.innerText = 'View Details';
+          btn.disabled = false;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

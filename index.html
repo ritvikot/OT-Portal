@@ -53,14 +53,9 @@
     .has-ot { background-color: #ecfdf5 !important; font-weight: 600; color: #059669; }
     .badge-ot { background: #10b981; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; }
 
-    .btn-game { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; background: #f59e0b; color: #0f172a; border-radius: 8px; font-weight: 700; font-size: 0.95rem; text-decoration: none; margin-top: 10px; transition: background 0.2s, transform 0.1s; }
-    .btn-game:first-of-type { margin-top: 14px; }
-    .btn-game:hover { background: #d97706; }
+    .btn-game { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; background: #7c3aed; color: #ffffff; border-radius: 8px; font-weight: 700; font-size: 0.95rem; text-decoration: none; margin-top: 14px; transition: background 0.2s, transform 0.1s; }
+    .btn-game:hover { background: #6d28d9; }
     .btn-game:active { transform: scale(0.99); }
-    .btn-game.snake { background: #10b981; color: #ffffff; }
-    .btn-game.snake:hover { background: #059669; }
-    .btn-game.racing { background: #e11d48; color: #ffffff; }
-    .btn-game.racing:hover { background: #be123c; }
     .btn-game-inline { width: auto; padding: 9px 18px; margin-top: 0 !important; font-size: 0.85rem; }
 
     .social-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; color: #e1306c; margin-top: 18px; transition: opacity 0.2s; }
@@ -85,16 +80,8 @@
     <button type="button" class="btn-search" id="submitBtn" onclick="runSearch();">View Details</button>
     <div class="msg-alert" id="errorNotice">Record nahi mila! Sahi ID daalein.</div>
 
-    <a href="flappy.html" class="btn-game">
-      <i class="fa-solid fa-gamepad"></i> Play Flappy Bird
-    </a>
-
-    <a href="snake.html" class="btn-game snake">
-      <i class="fa-solid fa-staff-snake"></i> Play Snake Game
-    </a>
-
-    <a href="racing.html" class="btn-game racing">
-      <i class="fa-solid fa-car-side"></i> Play Car Racing
+    <a href="games.html" class="btn-game">
+      <i class="fa-solid fa-gamepad"></i> Play Games
     </a>
 
     <div>
@@ -178,14 +165,8 @@
       </div>
 
       <div class="dashboard-footer">
-        <a href="flappy.html" class="btn-game btn-game-inline">
-          <i class="fa-solid fa-gamepad"></i> Flappy Bird
-        </a>
-        <a href="snake.html" class="btn-game snake btn-game-inline">
-          <i class="fa-solid fa-staff-snake"></i> Snake Game
-        </a>
-        <a href="racing.html" class="btn-game racing btn-game-inline">
-          <i class="fa-solid fa-car-side"></i> Car Racing
+        <a href="games.html" class="btn-game btn-game-inline">
+          <i class="fa-solid fa-gamepad"></i> Play Games
         </a>
         <a href="https://www.instagram.com/wildandfree_ritvik" target="_blank" rel="noopener noreferrer" class="social-link">
           <i class="fa-brands fa-instagram"></i> Follow on Instagram
@@ -385,76 +366,4 @@
               '<td>' + (i + 1) + '</td>' +
               '<td><strong>' + dateLabel + '</strong></td>' +
               '<td>' + (cellVal !== '' && cellVal !== 0 ? cellVal + ' Hrs' : (numVal > 0 ? numVal + ' Hrs' : '-')) + '</td>' +
-              '<td>' + (isOt ? '<span class="badge-ot">OT Added</span>' : '<span style="color:#94a3b8;">-</span>') + '</td>' +
-            '</tr>';
-          }
-
-          const lastColIndex = 5 + CYCLE_DATES.length;
-          const lastCell = otRow.c[lastColIndex];
-          const sheetTotal = lastCell ? (lastCell.f || lastCell.v) : null;
-          if (sheetTotal !== null && sheetTotal !== undefined && String(sheetTotal).trim() !== '') {
-            totalOtCount = sheetTotal;
-          } else {
-            totalOtCount = Number.isInteger(totalOtCount) ? totalOtCount : totalOtCount.toFixed(1);
-          }
-        } else {
-          otDateHtml = '<tr><td colspan="4" style="text-align:center;">Koi OverTime record nahi mila.</td></tr>';
-        }
-
-        if (otDateBody) otDateBody.innerHTML = otDateHtml;
-        setText('cardOT', totalOtCount + " Hrs");
-        setText('cardOTDays', otDaysCount + " Days");
-
-        // Render Payroll Tab
-        const payHead = document.getElementById('payHead');
-        const payBody = document.getElementById('payBody');
-
-        if (payHead) {
-          let payH = '<tr>';
-          payCols.forEach(col => {
-            payH += '<th>' + col.label + '</th>';
-          });
-          payH += '</tr>';
-          payHead.innerHTML = payH;
-        }
-
-        if (payBody) {
-          if (payRow && payRow.c) {
-            let payR = '<tr>';
-            payCols.forEach(col => {
-              payR += '<td>' + formatCellVal(payRow.c[col.idx]) + '</td>';
-            });
-            payR += '</tr>';
-            payBody.innerHTML = payR;
-
-            setText('cardFemaleInc', formatMoney(payRow.c[5]));
-            setText('cardNight', formatMoney(payRow.c[6]));
-            setText('cardFood', formatMoney(payRow.c[7]));
-            setText('cardBonus', formatMoney(payRow.c[9]));
-          } else {
-            payBody.innerHTML = '<tr><td colspan="' + payCols.length + '" style="text-align:center;">Koi Payroll record nahi mila.</td></tr>';
-            setText('cardFemaleInc', '₹0');
-            setText('cardNight', '₹0');
-            setText('cardFood', '₹0');
-            setText('cardBonus', '₹0');
-          }
-        }
-
-        document.getElementById('searchBox').style.display = 'none';
-        document.getElementById('resultBox').style.display = 'block';
-      } catch (error) {
-        console.error(error);
-        if (err) {
-          err.innerText = "Data load karne mein error aaya. Thodi der baad try karein.";
-          err.style.display = 'block';
-        }
-      } finally {
-        if (btn) {
-          btn.innerText = 'View Details';
-          btn.disabled = false;
-        }
-      }
-    }
-  </script>
-</body>
-</html>
+              '<td>' + (isOt ? '<span class="badge-ot">

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games Zone - Employee Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      background-color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h1 { font-size: 26px; color: #111827; margin-bottom: 6px; }
+    p { font-size: 14px; color: #4b5563; margin-bottom: 22px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 16px;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-flappy { background-color: #f59e0b; color: #111827; }
+    .btn-snake { background-color: #10b981; }
+    .btn-racing { background-color: #e11d48; }
+    .btn-back {
+      background-color: #2563eb;
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎮 Games Zone</h1>
+    <p>Apna pasandida game choose karein</p>
+
+    <a href="flappy.html" class="btn btn-flappy">🐦 Play Flappy Bird</a>
+    <a href="snake.html" class="btn btn-snake">🐍 Play Snake Game</a>
+    <a href="racing.html" class="btn btn-racing">🏎️ Play Car Racing</a>
+
+    <a href="index.html" class="btn btn-back">⬅ Back to Portal</a>
+  </div>
+</body>
+</html>

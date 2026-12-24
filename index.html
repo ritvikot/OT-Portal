@@ -12,7 +12,7 @@
     #searchBox { display: block; background: #ffffff; width: 100%; max-width: 420px; margin: 40px auto; padding: 32px 28px; border-radius: 16px; box-shadow: 0 20px 30px rgba(0,0,0,0.3); text-align: center; }
     #searchBox h2 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
     #searchBox p { font-size: 0.85rem; color: #64748b; margin: 6px 0 24px 0; }
-    
+
     .input-field { margin-bottom: 16px; text-align: left; }
     .input-field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
     .input-field input { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none; }
@@ -30,7 +30,7 @@
     .btn-back:hover { background: #dc2626; }
 
     .res-body { background: #ffffff; padding: 24px; border-radius: 0 0 12px 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-    
+
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
     .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
     .stat-box span { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
@@ -42,14 +42,14 @@
 
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    
+
     .table-responsive { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; max-height: 520px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; white-space: nowrap; }
     th, td { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     th { background: #1e293b; color: #ffffff; font-weight: 600; position: sticky; top: 0; z-index: 5; }
     tr:last-child td { border-bottom: none; }
     tr:nth-child(even) { background: #f8fafc; }
-    
+
     .has-ot { background-color: #ecfdf5 !important; font-weight: 600; color: #059669; }
     .badge-ot { background: #10b981; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; }
 
@@ -197,21 +197,18 @@
       "16-December-26", "17-December-26", "18-December-26", "19-December-26", "20-December-26"
     ];
 
+    // Matched to Payroll Output 7 June (Col A - K)
     const payCols = [
-      { idx: 0, label: "ASSOCIATE ID" },
-      { idx: 2, label: "FIRST NAME" },
-      { idx: 3, label: "DATE OF JOINING" },
-      { idx: 4, label: "GENDER" },
-      { idx: 5, label: "FEMALE ATTENDANCE Incentive" },
-      { idx: 6, label: "MALE & FEMALE NIGHT SHIFT ALLOWANCE" },
-      { idx: 7, label: "FOOD ALLOWANCE" },
-      { idx: 8, label: "B Shift Incentive" },
-      { idx: 9, label: "Active Bonus" },
-      { idx: 10, label: "Holiday working 2nd Oct, 20th-Oct'26" },
-      { idx: 11, label: "Unnati Scheme" },
-      { idx: 12, label: "LOPR Day's" },
-      { idx: 13, label: "OT" },
-      { idx: 14, label: "HR Remarks" }
+      { idx: 0, label: "ASSOCIATE ID" },                        // Col A
+      { idx: 2, label: "FIRST NAME" },                          // Col C
+      { idx: 3, label: "FEMALE ATTENDANCE Incentive" },         // Col D
+      { idx: 4, label: "MALE & FEMALE NIGHT SHIFT ALLOWANCE" }, // Col E
+      { idx: 5, label: "FOOD ALLOWANCE" },                      // Col F
+      { idx: 6, label: "B Shift Incentive" },                   // Col G
+      { idx: 7, label: "Active Bonus" },                        // Col H
+      { idx: 8, label: "OT" },                                  // Col I
+      { idx: 9, label: "Unnati Scheme" },                       // Col J
+      { idx: 10, label: "LOPR Day's" }                          // Col K
     ];
 
     function switchView(tabId, btn) {
@@ -345,7 +342,7 @@
           return;
         }
 
-        const name = (otRow && otRow.c && otRow.c[3] ? (otRow.c[3].f || otRow.c[3].v) : '') || 
+        const name = (otRow && otRow.c && otRow.c[3] ? (otRow.c[3].f || otRow.c[3].v) : '') ||
                      (payRow && payRow.c && payRow.c[2] ? (payRow.c[2].f || payRow.c[2].v) : '') || 'Employee Details';
         setText('dispName', String(name));
         setText('dispId', "Searched ID: " + queryId);
@@ -366,7 +363,7 @@
         if (otRow && otRow.c) {
           for (let i = 0; i < CYCLE_DATES.length; i++) {
             const dateLabel = CYCLE_DATES[i];
-            const colIndex = 5 + i; // Col F se dates shuru
+            const colIndex = 5 + i;
             const cell = otRow.c[colIndex];
             const cellVal = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== null && cell.v !== undefined ? cell.v : '')) : '';
             const numVal = parseFloat(cellVal) || 0;
@@ -423,10 +420,10 @@
             payR += '</tr>';
             payBody.innerHTML = payR;
 
-            setText('cardFemaleInc', formatMoney(payRow.c[5]));
-            setText('cardNight', formatMoney(payRow.c[6]));
-            setText('cardFood', formatMoney(payRow.c[7]));
-            setText('cardBonus', formatMoney(payRow.c[9]));
+            setText('cardFemaleInc', formatMoney(payRow.c[3])); // Col D
+            setText('cardNight', formatMoney(payRow.c[4]));     // Col E
+            setText('cardFood', formatMoney(payRow.c[5]));      // Col F
+            setText('cardBonus', formatMoney(payRow.c[7]));     // Col H
           } else {
             payBody.innerHTML = '<tr><td colspan="' + payCols.length + '" style="text-align:center;">Koi Payroll record nahi mila.</td></tr>';
             setText('cardFemaleInc', '₹0');

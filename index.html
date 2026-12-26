@@ -9,23 +9,19 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
     body { background: #0f172a; color: #1e293b; min-height: 100vh; padding: 30px 15px; }
 
-
     #searchBox { display: block; background: #ffffff; width: 100%; max-width: 420px; margin: 40px auto; padding: 32px 28px; border-radius: 16px; box-shadow: 0 20px 30px rgba(0,0,0,0.3); text-align: center; }
     #searchBox h2 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
     #searchBox p { font-size: 0.85rem; color: #64748b; margin: 6px 0 24px 0; }
-
 
     .input-field { margin-bottom: 16px; text-align: left; }
     .input-field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
     .input-field input { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none; }
     .input-field input:focus { border-color: #2563eb; }
 
-
     .btn-search { width: 100%; padding: 12px; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
     .btn-search:hover { background: #1d4ed8; }
     .btn-search:disabled { background: #94a3b8; cursor: not-allowed; }
     .msg-alert { padding: 10px; border-radius: 6px; font-size: 0.85rem; text-align: center; margin-top: 14px; display: none; background: #fee2e2; color: #b91c1c; }
-
 
     #resultBox { display: none; width: 100%; max-width: 1100px; margin: 0 auto; }
     .res-header { background: #1e293b; color: #ffffff; padding: 18px 24px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
@@ -33,24 +29,19 @@
     .btn-back { background: #ef4444; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
     .btn-back:hover { background: #dc2626; }
 
-
     .res-body { background: #ffffff; padding: 24px; border-radius: 0 0 12px 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-
 
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
     .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
     .stat-box span { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
     .stat-box h3 { font-size: 1.4rem; color: #0f172a; margin-top: 6px; font-weight: 700; }
 
-
     .tab-nav { display: flex; gap: 10px; border-bottom: 2px solid #e2e8f0; margin-bottom: 20px; }
     .tab-btn { padding: 10px 20px; font-size: 0.9rem; font-weight: 600; color: #64748b; background: none; border: none; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
     .tab-btn.active { color: #2563eb; border-bottom-color: #2563eb; }
 
-
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-
 
     .table-responsive { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; max-height: 520px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; white-space: nowrap; }
@@ -59,21 +50,17 @@
     tr:last-child td { border-bottom: none; }
     tr:nth-child(even) { background: #f8fafc; }
 
-
     .has-ot { background-color: #ecfdf5 !important; font-weight: 600; color: #059669; }
     .badge-ot { background: #10b981; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; }
-
 
     .btn-game { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; background: #7c3aed; color: #ffffff; border-radius: 8px; font-weight: 700; font-size: 0.95rem; text-decoration: none; margin-top: 14px; transition: background 0.2s, transform 0.1s; }
     .btn-game:hover { background: #6d28d9; }
     .btn-game:active { transform: scale(0.99); }
     .btn-game-inline { width: auto; padding: 9px 18px; margin-top: 0 !important; font-size: 0.85rem; }
 
-
     .btn-whatsapp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; background: #16a34a; color: #ffffff; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; transition: background 0.2s, transform 0.1s; }
     .btn-whatsapp:hover { background: #15803d; }
     .btn-whatsapp:active { transform: scale(0.99); }
-
 
     .social-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; color: #e1306c; margin-top: 18px; transition: opacity 0.2s; }
     .social-link:hover { opacity: 0.8; }
@@ -84,27 +71,22 @@
 </head>
 <body>
 
-
   <!-- Search Card -->
   <div id="searchBox">
     <h2>Employee Portal</h2>
     <p>Apna data dekhne ke liye ID enter karein</p>
-
 
     <div class="input-field">
       <label>User ID / Associate ID</label>
       <input type="text" id="empIdInput" placeholder="e.g. 2333480" onkeydown="if(event.key==='Enter') runSearch();" />
     </div>
 
-
     <button type="button" class="btn-search" id="submitBtn" onclick="runSearch();">View Details</button>
     <div class="msg-alert" id="errorNotice">Record nahi mila! Sahi ID daalein.</div>
-
 
     <a href="games.html" class="btn-game">
       <i class="fa-solid fa-gamepad"></i> Play Games
     </a>
-
 
     <div>
       <a href="https://www.instagram.com/wildandfree_ritvik" target="_blank" rel="noopener noreferrer" class="social-link">
@@ -112,7 +94,6 @@
       </a>
     </div>
   </div>
-
 
   <!-- Dashboard Container -->
   <div id="resultBox">
@@ -124,13 +105,11 @@
       <button type="button" class="btn-back" id="backBtn" onclick="goBack();">New Search</button>
     </div>
 
-
     <div class="res-body">
       <div class="tab-nav">
         <button type="button" class="tab-btn active" id="tabBtnOt" onclick="switchView('tab-ot', this);">OverTime (Date-Wise)</button>
         <button type="button" class="tab-btn" id="tabBtnPay" onclick="switchView('tab-pay', this);">Payroll Summary</button>
       </div>
-
 
       <!-- TAB 1: OVERTIME -->
       <div class="tab-content active" id="tab-ot">
@@ -144,7 +123,6 @@
             <h3 id="cardOTDays">0 Days</h3>
           </div>
         </div>
-
 
         <div class="table-responsive">
           <table>
@@ -160,7 +138,6 @@
           </table>
         </div>
       </div>
-
 
       <!-- TAB 2: PAYROLL -->
       <div class="tab-content" id="tab-pay">
@@ -183,7 +160,6 @@
           </div>
         </div>
 
-
         <div class="table-responsive">
           <table>
             <thead id="payHead"></thead>
@@ -191,7 +167,6 @@
           </table>
         </div>
       </div>
-
 
       <div class="dashboard-footer">
         <a id="reportOtBtn" href="https://docs.google.com/forms/d/e/1FAIpQLScNJLZvuUBDnxrgz9vPh00Fvkyp1E745XHr-D6StRnBSQ2-rA/viewform?usp=pp_url" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
@@ -205,10 +180,8 @@
         </a>
       </div>
 
-
     </div>
   </div>
-
 
   <script>
     const SHEET_OT_ID = '1wL36ZedH-wVc7NVTiBzwPGTxYy-8fPCEnUebPmrMZQ0';
@@ -217,7 +190,6 @@
     const GOOGLE_FORM_BASE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScNJLZvuUBDnxrgz9vPh00Fvkyp1E745XHr-D6StRnBSQ2-rA/viewform?usp=pp_url';
     const FORM_ENTRY_NAME = 'entry.166189155';
     const FORM_ENTRY_CASPER_ID = 'entry.1295539220';
-
 
     const CYCLE_DATES = [
       "21-December-26", "22-December-26", "23-December-26", "24-December-26", "25-December-26",
@@ -228,7 +200,6 @@
       "11-January-27", "12-January-27", "13-January-27", "14-January-27", "15-January-27",
       "16-January-27", "17-January-27", "18-January-27", "19-January-27", "20-January-27"
     ];
-
 
     const payCols = [
       { idx: 0, label: "ASSOCIATE ID" },
@@ -243,7 +214,6 @@
       { idx: 10, label: "LOPR Day's" }
     ];
 
-
     function switchView(tabId, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -251,7 +221,6 @@
       const target = document.getElementById(tabId);
       if (target) target.classList.add('active');
     }
-
 
     function goBack() {
       document.getElementById('resultBox').style.display = 'none';
@@ -265,27 +234,23 @@
       if (err) err.style.display = 'none';
     }
 
-
     function fetchGVizJSONP(sheetId, tab, gid) {
       return new Promise((resolve, reject) => {
         const cbName = 'gvizCb_' + Math.random().toString(36).slice(2);
         const script = document.createElement('script');
-        const gidParam = gid ? &gid=${encodeURIComponent(gid)} : '';
-        const url = https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}${gidParam}&tqx=responseHandler:${cbName};
-
+        const gidParam = gid ? `&gid=${encodeURIComponent(gid)}` : '';
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(tab)}${gidParam}`;
 
         function cleanup() {
           delete window[cbName];
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-
         window[cbName] = (data) => {
           cleanup();
           if (!data || !data.table) return reject(new Error('Invalid GViz response: ' + tab));
           resolve({ cols: data.table.cols || [], rows: data.table.rows || [] });
         };
-
 
         script.onerror = () => {
           cleanup();
@@ -296,10 +261,9 @@
       });
     }
 
-
     async function fetchGViz(sheetId, tab, gid = '') {
-      const gidParam = gid ? &gid=${encodeURIComponent(gid)} : '';
-      const url = https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}${gidParam};
+      const gidParam = gid ? `&gid=${encodeURIComponent(gid)}` : '';
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}${gidParam}`;
       try {
         const res = await fetch(url);
         const txt = await res.text();
@@ -313,7 +277,6 @@
       }
     }
 
-
     function formatCellVal(cell) {
       if (!cell) return '-';
       if (cell.f !== undefined && cell.f !== null) return cell.f;
@@ -323,9 +286,9 @@
           const parts = strVal.replace('Date(', '').replace(')', '').split(',');
           if (parts.length >= 3) {
             const y = parts[0].trim();
-            const m = String(parseInt(parts[1].trim()) + 1).padStart(2, '0');
-            const d = String(parseInt(parts[2].trim())).padStart(2, '0');
-            return ${d}-${m}-${y};
+            const m = String(parseInt(parts[1].trim(), 10) + 1).padStart(2, '0');
+            const d = String(parseInt(parts[2].trim(), 10)).padStart(2, '0');
+            return `${d}-${m}-${y}`;
           }
         }
         return cell.v;
@@ -333,12 +296,10 @@
       return '-';
     }
 
-
     function setText(id, text) {
       const el = document.getElementById(id);
       if (el) el.innerText = text;
     }
-
 
     function formatMoney(cell) {
       const val = formatCellVal(cell);
@@ -346,7 +307,6 @@
       const str = String(val).trim();
       return str.startsWith('₹') ? str : '₹' + str;
     }
-
 
     function normDate(val) {
       return String(val || '')
@@ -357,7 +317,6 @@
         .replace(/-2027$/, '-27');
     }
 
-
     function parseOtHours(cell) {
       if (!cell) return 0;
       const raw = (cell.f !== undefined && cell.f !== null) ? cell.f : cell.v;
@@ -365,24 +324,20 @@
       const str = String(raw).trim();
       if (!str || str === '-') return 0;
 
-
       // Support HH:MM format (e.g., 01:30 -> 1.5)
       const hm = str.match(/^(\d{1,2}):(\d{2})$/);
       if (hm) {
         return parseInt(hm[1], 10) + (parseInt(hm[2], 10) / 60);
       }
 
-
       const num = parseFloat(str.replace(/[^\d.-]/g, ''));
       return Number.isNaN(num) ? 0 : num;
     }
-
 
     async function runSearch() {
       const queryId = document.getElementById('empIdInput').value.trim();
       const err = document.getElementById('errorNotice');
       const btn = document.getElementById('submitBtn');
-
 
       if (!queryId) {
         if (err) {
@@ -392,20 +347,17 @@
         return;
       }
 
-
       if (err) err.style.display = 'none';
       if (btn) {
         btn.innerText = 'Searching...';
         btn.disabled = true;
       }
 
-
       try {
         const [otData, payData] = await Promise.all([
           fetchGViz(SHEET_OT_ID, 'HR_Data', SHEET_OT_GID),
           fetchGViz(SHEET_PAY_ID, 'Sheet1')
         ]);
-
 
         // 1. HR_Data match (Col B = Emp id, Col C = Casper ID)
         let otRow = null;
@@ -422,7 +374,6 @@
           }
         }
 
-
         // 2. Payroll Sheet match
         let payRow = null;
         if (payData && payData.rows) {
@@ -438,7 +389,6 @@
           }
         }
 
-
         if (!otRow && !payRow) {
           if (err) {
             err.innerText = "Is ID ka koi record nahi mila!";
@@ -447,28 +397,23 @@
           return;
         }
 
-
         const name = (otRow && otRow.c && otRow.c[3] ? (otRow.c[3].f || otRow.c[3].v) : '') ||
                      (payRow && payRow.c && payRow.c[2] ? (payRow.c[2].f || payRow.c[2].v) : '') || 'Employee Details';
         const matchedCasperId = (otRow && otRow.c && otRow.c[2] ? String(otRow.c[2].f || otRow.c[2].v || '').trim() : '') || queryId;
 
-
         setText('dispName', String(name));
         setText('dispId', "Searched ID: " + queryId);
 
-
         const reportBtn = document.getElementById('reportOtBtn');
         if (reportBtn) {
-          reportBtn.href = ${GOOGLE_FORM_BASE_URL}&${FORM_ENTRY_NAME}=${encodeURIComponent(String(name).trim())}&${FORM_ENTRY_CASPER_ID}=${encodeURIComponent(matchedCasperId)};
+          reportBtn.href = `${GOOGLE_FORM_BASE_URL}&${FORM_ENTRY_NAME}=${encodeURIComponent(String(name).trim())}&${FORM_ENTRY_CASPER_ID}=${encodeURIComponent(matchedCasperId)}`;
         }
-
 
         // 3. Render OT Tab with header + fallback + total check
         const otDateBody = document.getElementById('otDateWiseBody');
         let otDateHtml = '';
         let sumOtHours = 0;
         let otDaysCount = 0;
-
 
         if (otRow && otRow.c) {
           const headerMap = {};
@@ -479,17 +424,14 @@
             });
           }
 
-
           for (let i = 0; i < CYCLE_DATES.length; i++) {
             const dateLabel = CYCLE_DATES[i];
             const key = normDate(dateLabel);
             const mappedIdx = headerMap[key];
             const fallbackIdx = 5 + i;
 
-
             let cell = (mappedIdx !== undefined) ? otRow.c[mappedIdx] : otRow.c[fallbackIdx];
             let numVal = parseOtHours(cell);
-
 
             if (numVal <= 0 && mappedIdx !== undefined && mappedIdx !== fallbackIdx) {
               const fbCell = otRow.c[fallbackIdx];
@@ -500,13 +442,11 @@
               }
             }
 
-
             const isOt = numVal > 0;
             if (isOt) {
               otDaysCount++;
               sumOtHours += numVal;
             }
-
 
             const displayHrs = Number.isInteger(numVal) ? numVal : Number(numVal.toFixed(2));
             otDateHtml += '<tr class="' + (isOt ? 'has-ot' : '') + '">' +
@@ -517,11 +457,9 @@
             '</tr>';
           }
 
-
           const totalIdx = headerMap['total'] !== undefined ? headerMap['total'] : (5 + CYCLE_DATES.length);
           const sheetTotalRaw = formatCellVal(otRow.c[totalIdx]);
           const sheetTotalNum = parseOtHours(otRow.c[totalIdx]);
-
 
           let totalDisplay;
           if (sumOtHours > 0) {
@@ -532,7 +470,6 @@
             totalDisplay = 0;
           }
 
-
           setText('cardOT', totalDisplay + " Hrs");
           setText('cardOTDays', otDaysCount + " Days");
         } else {
@@ -541,14 +478,11 @@
           setText('cardOTDays', "0 Days");
         }
 
-
         if (otDateBody) otDateBody.innerHTML = otDateHtml;
-
 
         // 4. Render Payroll Tab
         const payHead = document.getElementById('payHead');
         const payBody = document.getElementById('payBody');
-
 
         if (payHead) {
           let payH = '<tr>';
@@ -559,7 +493,6 @@
           payHead.innerHTML = payH;
         }
 
-
         if (payBody) {
           if (payRow && payRow.c) {
             let payR = '<tr>';
@@ -568,7 +501,6 @@
             });
             payR += '</tr>';
             payBody.innerHTML = payR;
-
 
             setText('cardFemaleInc', formatMoney(payRow.c[3]));
             setText('cardNight', formatMoney(payRow.c[4]));
@@ -582,7 +514,6 @@
             setText('cardBonus', '₹0');
           }
         }
-
 
         document.getElementById('searchBox').style.display = 'none';
         document.getElementById('resultBox').style.display = 'block';

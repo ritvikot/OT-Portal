@@ -355,19 +355,30 @@
           reportBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
         }
 
-        // Render OT Tab (from HR_Data)
+        // Render OT Tab (from HR_Data) - Dynamic header matching
         const otDateBody = document.getElementById('otDateWiseBody');
         let otDateHtml = '';
         let totalOtCount = 0;
         let otDaysCount = 0;
 
         if (otRow && otRow.c) {
+          // Build map of header label -> column index
+          const headerMap = {};
+          if (otData && otData.cols) {
+            otData.cols.forEach((col, idx) => {
+              const lbl = String((col && col.label) ? col.label : '').trim().toLowerCase();
+              if (lbl) headerMap[lbl] = idx;
+            });
+          }
+
           for (let i = 0; i < CYCLE_DATES.length; i++) {
             const dateLabel = CYCLE_DATES[i];
-            const colIndex = 5 + i;
+            const key = dateLabel.trim().toLowerCase();
+            // Match by header name first; fallback to 5 + i
+            const colIndex = (headerMap[key] !== undefined) ? headerMap[key] : (5 + i);
             const cell = otRow.c[colIndex];
             const cellVal = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== null && cell.v !== undefined ? cell.v : '')) : '';
-            const numVal = parseFloat(cellVal) || 0;
+            const numVal = parseFloat(String(cellVal).replace(/[^\d.-]/g, '')) || 0;
             const isOt = numVal > 0;
 
             if (isOt) {
@@ -378,7 +389,7 @@
             otDateHtml += '<tr class="' + (isOt ? 'has-ot' : '') + '">' +
               '<td>' + (i + 1) + '</td>' +
               '<td><strong>' + dateLabel + '</strong></td>' +
-              '<td>' + (cellVal !== '' && cellVal !== 0 ? cellVal + ' Hrs' : (numVal > 0 ? numVal + ' Hrs' : '-')) + '</td>' +
+              '<td>' + (isOt ? numVal + ' Hrs' : '-') + '</td>' +
               '<td>' + (isOt ? '<span class="badge-ot">OT Added</span>' : '<span style="color:#94a3b8;">-</span>') + '</td>' +
             '</tr>';
           }

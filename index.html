@@ -185,6 +185,7 @@
 
   <script>
     const SHEET_OT_ID = '1wL36ZedH-wVc7NVTiBzwPGTxYy-8fPCEnUebPmrMZQ0';
+    const SHEET_OT_GID = '982662704';
     const SHEET_PAY_ID = '1EZm6Kyrp6h4rUBuUv0l7HHd3IRQvqT2-10xs4YzyML0';
     const WHATSAPP_NUMBER = '918433282547';
 
@@ -198,18 +199,17 @@
       "16-January-27", "17-January-27", "18-January-27", "19-January-27", "20-January-27"
     ];
 
-    // Matched to Payroll Output 7 June (Col A - K)
     const payCols = [
-      { idx: 0, label: "ASSOCIATE ID" },                        // Col A
-      { idx: 2, label: "FIRST NAME" },                          // Col C
-      { idx: 3, label: "FEMALE ATTENDANCE Incentive" },         // Col D
-      { idx: 4, label: "MALE & FEMALE NIGHT SHIFT ALLOWANCE" }, // Col E
-      { idx: 5, label: "FOOD ALLOWANCE" },                      // Col F
-      { idx: 6, label: "B Shift Incentive" },                   // Col G
-      { idx: 7, label: "Active Bonus" },                        // Col H
-      { idx: 8, label: "OT" },                                  // Col I
-      { idx: 9, label: "Unnati Scheme" },                       // Col J
-      { idx: 10, label: "LOPR Day's" }                          // Col K
+      { idx: 0, label: "ASSOCIATE ID" },
+      { idx: 2, label: "FIRST NAME" },
+      { idx: 3, label: "FEMALE ATTENDANCE Incentive" },
+      { idx: 4, label: "MALE & FEMALE NIGHT SHIFT ALLOWANCE" },
+      { idx: 5, label: "FOOD ALLOWANCE" },
+      { idx: 6, label: "B Shift Incentive" },
+      { idx: 7, label: "Active Bonus" },
+      { idx: 8, label: "OT" },
+      { idx: 9, label: "Unnati Scheme" },
+      { idx: 10, label: "LOPR Day's" }
     ];
 
     function switchView(tabId, btn) {
@@ -232,58 +232,47 @@
       if (err) err.style.display = 'none';
     }
 
-    // CSV fetcher so gviz mixed-type columns never drop values
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let cell = '';
-      let inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-        if (ch === '"' && inQuotes && next === '"') {
-          cell += '"';
-          i++;
-        } else if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          row.push(cell);
-          cell = '';
-        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
-          if (ch === '\r' && next === '\n') i++;
-          row.push(cell);
-          rows.push(row);
-          row = [];
-          cell = '';
-        } else {
-          cell += ch;
+    function fetchGVizJSONP(sheetId, tab, gid) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'gvizCb_' + Math.random().toString(36).slice(2);
+        const script = document.createElement('script');
+        const gidParam = gid ? `&gid=${encodeURIComponent(gid)}` : '';
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}${gidParam}&tqx=responseHandler:${cbName}`;
+
+        function cleanup() {
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
         }
-      }
-      if (cell.length > 0 || row.length > 0) {
-        row.push(cell);
-        rows.push(row);
-      }
-      return rows;
+
+        window[cbName] = (data) => {
+          cleanup();
+          if (!data || !data.table) return reject(new Error('Invalid GViz response: ' + tab));
+          resolve({ cols: data.table.cols || [], rows: data.table.rows || [] });
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP load failed: ' + tab));
+        };
+        script.src = url;
+        document.body.appendChild(script);
+      });
     }
 
-    async function fetchSheetCSV(sheetId, tab) {
-      const url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(tab) + "&headers=1";
-      const res = await fetch(url);
-      const txt = await res.text();
-      return parseCSV(txt);
-    }
-
-    async function fetchGViz(sheetId, tab) {
-      const url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(tab) + "&headers=1";
-      const res = await fetch(url);
-      const txt = await res.text();
-      const s = txt.indexOf('{');
-      const e = txt.lastIndexOf('}');
-      if (s === -1 || e === -1) {
-        throw new Error('Sheet data parse nahi ho pa raha: ' + tab);
+    async function fetchGViz(sheetId, tab, gid = '') {
+      const gidParam = gid ? `&gid=${encodeURIComponent(gid)}` : '';
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}${gidParam}`;
+      try {
+        const res = await fetch(url);
+        const txt = await res.text();
+        const s = txt.indexOf('{');
+        const e = txt.lastIndexOf('}');
+        if (s === -1 || e === -1) throw new Error('Parse error');
+        const data = JSON.parse(txt.substring(s, e + 1));
+        return { cols: data.table.cols || [], rows: data.table.rows || [] };
+      } catch (_) {
+        return fetchGVizJSONP(sheetId, tab, gid);
       }
-      const data = JSON.parse(txt.substring(s, e + 1));
-      return { cols: data.table.cols, rows: data.table.rows };
     }
 
     function formatCellVal(cell) {
@@ -326,6 +315,23 @@
         .replace(/-2027$/, '-27');
     }
 
+    function parseOtHours(cell) {
+      if (!cell) return 0;
+      const raw = (cell.f !== undefined && cell.f !== null) ? cell.f : cell.v;
+      if (raw === null || raw === undefined) return 0;
+      const str = String(raw).trim();
+      if (!str || str === '-') return 0;
+
+      // Support HH:MM format (e.g., 01:30 -> 1.5)
+      const hm = str.match(/^(\d{1,2}):(\d{2})$/);
+      if (hm) {
+        return parseInt(hm[1], 10) + (parseInt(hm[2], 10) / 60);
+      }
+
+      const num = parseFloat(str.replace(/[^\d.-]/g, ''));
+      return Number.isNaN(num) ? 0 : num;
+    }
+
     async function runSearch() {
       const queryId = document.getElementById('empIdInput').value.trim();
       const err = document.getElementById('errorNotice');
@@ -346,20 +352,19 @@
       }
 
       try {
-        const [otCsvRows, payData] = await Promise.all([
-          fetchSheetCSV(SHEET_OT_ID, 'HR_Data'),
+        const [otData, payData] = await Promise.all([
+          fetchGViz(SHEET_OT_ID, 'HR_Data', SHEET_OT_GID),
           fetchGViz(SHEET_PAY_ID, 'Sheet1')
         ]);
 
-        // 1. HR_Data CSV match (Col B = idx 1 Emp id, Col C = idx 2 Casper ID)
-        let otHeaders = (otCsvRows && otCsvRows.length > 0) ? otCsvRows[0] : [];
+        // 1. HR_Data match (Col B = Emp id, Col C = Casper ID)
         let otRow = null;
-        if (otCsvRows && otCsvRows.length > 1) {
-          for (let i = 1; i < otCsvRows.length; i++) {
-            const r = otCsvRows[i];
-            if (!r || r.length === 0) continue;
-            const empId = String(r[1] || '').trim();
-            const casperId = String(r[2] || '').trim();
+        if (otData && otData.rows) {
+          for (let i = 0; i < otData.rows.length; i++) {
+            const r = otData.rows[i];
+            if (!r || !r.c) continue;
+            const empId = String(r.c[1] ? (r.c[1].f || r.c[1].v || '') : '').trim();
+            const casperId = String(r.c[2] ? (r.c[2].f || r.c[2].v || '') : '').trim();
             if (empId.toLowerCase() === queryId.toLowerCase() || casperId.toLowerCase() === queryId.toLowerCase()) {
               otRow = r;
               break;
@@ -387,75 +392,92 @@
             err.innerText = "Is ID ka koi record nahi mila!";
             err.style.display = 'block';
           }
-          if (btn) {
-            btn.innerText = 'View Details';
-            btn.disabled = false;
-          }
           return;
         }
 
-        const name = (otRow && otRow[3] ? otRow[3] : '') ||
+        const name = (otRow && otRow.c && otRow.c[3] ? (otRow.c[3].f || otRow.c[3].v) : '') ||
                      (payRow && payRow.c && payRow.c[2] ? (payRow.c[2].f || payRow.c[2].v) : '') || 'Employee Details';
         setText('dispName', String(name));
         setText('dispId', "Searched ID: " + queryId);
 
-        // Update WhatsApp Report OT Issue link with auto-filled Name & ID
         const reportBtn = document.getElementById('reportOtBtn');
         if (reportBtn) {
           const waMsg = `Hello, mujhe apne OT data mein issue report karna hai.\nName: ${name}\nID: ${queryId}\nDate & Issue: `;
           reportBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
         }
 
-        // Render OT Tab (from HR_Data CSV)
+        // 3. Render OT Tab with header + fallback + total check
         const otDateBody = document.getElementById('otDateWiseBody');
         let otDateHtml = '';
-        let totalOtCount = 0;
+        let sumOtHours = 0;
         let otDaysCount = 0;
 
-        if (otRow) {
+        if (otRow && otRow.c) {
           const headerMap = {};
-          otHeaders.forEach((lbl, idx) => {
-            const k = normDate(lbl);
-            if (k) headerMap[k] = idx;
-          });
+          if (otData && otData.cols) {
+            otData.cols.forEach((col, idx) => {
+              const k = normDate(col && (col.label || col.id));
+              if (k) headerMap[k] = idx;
+            });
+          }
 
           for (let i = 0; i < CYCLE_DATES.length; i++) {
             const dateLabel = CYCLE_DATES[i];
             const key = normDate(dateLabel);
-            const colIndex = (headerMap[key] !== undefined) ? headerMap[key] : (5 + i);
-            const rawVal = String(otRow[colIndex] || '').trim();
-            const numVal = parseFloat(rawVal.replace(/[^\d.-]/g, '')) || 0;
-            const isOt = numVal > 0;
+            const mappedIdx = headerMap[key];
+            const fallbackIdx = 5 + i;
 
-            if (isOt) {
-              otDaysCount++;
-              totalOtCount += numVal;
+            let cell = (mappedIdx !== undefined) ? otRow.c[mappedIdx] : otRow.c[fallbackIdx];
+            let numVal = parseOtHours(cell);
+
+            if (numVal <= 0 && mappedIdx !== undefined && mappedIdx !== fallbackIdx) {
+              const fbCell = otRow.c[fallbackIdx];
+              const fbVal = parseOtHours(fbCell);
+              if (fbVal > 0) {
+                cell = fbCell;
+                numVal = fbVal;
+              }
             }
 
+            const isOt = numVal > 0;
+            if (isOt) {
+              otDaysCount++;
+              sumOtHours += numVal;
+            }
+
+            const displayHrs = Number.isInteger(numVal) ? numVal : Number(numVal.toFixed(2));
             otDateHtml += '<tr class="' + (isOt ? 'has-ot' : '') + '">' +
               '<td>' + (i + 1) + '</td>' +
               '<td><strong>' + dateLabel + '</strong></td>' +
-              '<td>' + (isOt ? numVal + ' Hrs' : '-') + '</td>' +
+              '<td>' + (isOt ? displayHrs + ' Hrs' : '-') + '</td>' +
               '<td>' + (isOt ? '<span class="badge-ot">OT Added</span>' : '<span style="color:#94a3b8;">-</span>') + '</td>' +
             '</tr>';
           }
 
-          const lastColIndex = 5 + CYCLE_DATES.length;
-          const sheetTotal = String(otRow[lastColIndex] || '').trim();
-          if (sheetTotal !== '') {
-            totalOtCount = sheetTotal;
+          const totalIdx = headerMap['total'] !== undefined ? headerMap['total'] : (5 + CYCLE_DATES.length);
+          const sheetTotalRaw = formatCellVal(otRow.c[totalIdx]);
+          const sheetTotalNum = parseOtHours(otRow.c[totalIdx]);
+
+          let totalDisplay;
+          if (sumOtHours > 0) {
+            totalDisplay = Number.isInteger(sumOtHours) ? sumOtHours : Number(sumOtHours.toFixed(2));
+          } else if (sheetTotalNum > 0) {
+            totalDisplay = sheetTotalRaw;
           } else {
-            totalOtCount = Number.isInteger(totalOtCount) ? totalOtCount : totalOtCount.toFixed(1);
+            totalDisplay = 0;
           }
+
+          setText('cardOT', totalDisplay + " Hrs");
+          setText('cardOTDays', otDaysCount + " Days");
         } else {
           otDateHtml = '<tr><td colspan="4" style="text-align:center;">Koi OverTime record nahi mila.</td></tr>';
+          setText('cardOT', "0 Hrs");
+          setText('cardOTDays', "0 Days");
         }
 
         if (otDateBody) otDateBody.innerHTML = otDateHtml;
-        setText('cardOT', totalOtCount + " Hrs");
-        setText('cardOTDays', otDaysCount + " Days");
 
-        // Render Payroll Tab
+        // 4. Render Payroll Tab
         const payHead = document.getElementById('payHead');
         const payBody = document.getElementById('payBody');
 
@@ -477,10 +499,10 @@
             payR += '</tr>';
             payBody.innerHTML = payR;
 
-            setText('cardFemaleInc', formatMoney(payRow.c[3])); // Col D
-            setText('cardNight', formatMoney(payRow.c[4]));     // Col E
-            setText('cardFood', formatMoney(payRow.c[5]));      // Col F
-            setText('cardBonus', formatMoney(payRow.c[7]));     // Col H
+            setText('cardFemaleInc', formatMoney(payRow.c[3]));
+            setText('cardNight', formatMoney(payRow.c[4]));
+            setText('cardFood', formatMoney(payRow.c[5]));
+            setText('cardBonus', formatMoney(payRow.c[7]));
           } else {
             payBody.innerHTML = '<tr><td colspan="' + payCols.length + '" style="text-align:center;">Koi Payroll record nahi mila.</td></tr>';
             setText('cardFemaleInc', '₹0');

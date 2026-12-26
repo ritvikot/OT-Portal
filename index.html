@@ -169,8 +169,8 @@
       </div>
 
       <div class="dashboard-footer">
-        <a id="reportOtBtn" href="https://wa.me/918433282547" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
-          <i class="fa-brands fa-whatsapp"></i> Report OT Issue
+        <a id="reportOtBtn" href="https://docs.google.com/forms/d/e/1FAIpQLScNJLZvuUBDnxrgz9vPh00Fvkyp1E745XHr-D6StRnBSQ2-rA/viewform?usp=header" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+          <i class="fa-solid fa-file-pen"></i> Report OT Issue
         </a>
         <a href="games.html" class="btn-game btn-game-inline">
           <i class="fa-solid fa-gamepad"></i> Play Games
@@ -187,7 +187,7 @@
     const SHEET_OT_ID = '1wL36ZedH-wVc7NVTiBzwPGTxYy-8fPCEnUebPmrMZQ0';
     const SHEET_OT_GID = '982662704';
     const SHEET_PAY_ID = '1EZm6Kyrp6h4rUBuUv0l7HHd3IRQvqT2-10xs4YzyML0';
-    const WHATSAPP_NUMBER = '918433282547';
+    const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScNJLZvuUBDnxrgz9vPh00Fvkyp1E745XHr-D6StRnBSQ2-rA/viewform?usp=header';
 
     const CYCLE_DATES = [
       "21-December-26", "22-December-26", "23-December-26", "24-December-26", "25-December-26",
@@ -402,8 +402,7 @@
 
         const reportBtn = document.getElementById('reportOtBtn');
         if (reportBtn) {
-          const waMsg = `Hello, mujhe apne OT data mein issue report karna hai.\nName: ${name}\nID: ${queryId}\nDate & Issue: `;
-          reportBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+          reportBtn.href = GOOGLE_FORM_URL;
         }
 
         // 3. Render OT Tab with header + fallback + total check

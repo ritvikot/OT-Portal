@@ -232,8 +232,49 @@
       if (err) err.style.display = 'none';
     }
 
+    // CSV fetcher so gviz mixed-type columns never drop values
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell);
+          cell = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    async function fetchSheetCSV(sheetId, tab) {
+      const url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(tab) + "&headers=1";
+      const res = await fetch(url);
+      const txt = await res.text();
+      return parseCSV(txt);
+    }
+
     async function fetchGViz(sheetId, tab) {
-      const url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(tab);
+      const url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(tab) + "&headers=1";
       const res = await fetch(url);
       const txt = await res.text();
       const s = txt.indexOf('{');
@@ -276,6 +317,15 @@
       return str.startsWith('₹') ? str : '₹' + str;
     }
 
+    function normDate(val) {
+      return String(val || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/-2026$/, '-26')
+        .replace(/-2027$/, '-27');
+    }
+
     async function runSearch() {
       const queryId = document.getElementById('empIdInput').value.trim();
       const err = document.getElementById('errorNotice');
@@ -296,19 +346,20 @@
       }
 
       try {
-        const [otData, payData] = await Promise.all([
-          fetchGViz(SHEET_OT_ID, 'HR_Data'),
+        const [otCsvRows, payData] = await Promise.all([
+          fetchSheetCSV(SHEET_OT_ID, 'HR_Data'),
           fetchGViz(SHEET_PAY_ID, 'Sheet1')
         ]);
 
-        // 1. HR_Data Sheet match (Col B = EMP ID, Col C = Casper ID)
+        // 1. HR_Data CSV match (Col B = idx 1 Emp id, Col C = idx 2 Casper ID)
+        let otHeaders = (otCsvRows && otCsvRows.length > 0) ? otCsvRows[0] : [];
         let otRow = null;
-        if (otData && otData.rows) {
-          for (let i = 0; i < otData.rows.length; i++) {
-            const r = otData.rows[i];
-            if (!r || !r.c) continue;
-            const empId = String(r.c[1] ? (r.c[1].f || r.c[1].v || '') : '').trim();
-            const casperId = String(r.c[2] ? (r.c[2].f || r.c[2].v || '') : '').trim();
+        if (otCsvRows && otCsvRows.length > 1) {
+          for (let i = 1; i < otCsvRows.length; i++) {
+            const r = otCsvRows[i];
+            if (!r || r.length === 0) continue;
+            const empId = String(r[1] || '').trim();
+            const casperId = String(r[2] || '').trim();
             if (empId.toLowerCase() === queryId.toLowerCase() || casperId.toLowerCase() === queryId.toLowerCase()) {
               otRow = r;
               break;
@@ -343,7 +394,7 @@
           return;
         }
 
-        const name = (otRow && otRow.c && otRow.c[3] ? (otRow.c[3].f || otRow.c[3].v) : '') ||
+        const name = (otRow && otRow[3] ? otRow[3] : '') ||
                      (payRow && payRow.c && payRow.c[2] ? (payRow.c[2].f || payRow.c[2].v) : '') || 'Employee Details';
         setText('dispName', String(name));
         setText('dispId', "Searched ID: " + queryId);
@@ -355,30 +406,25 @@
           reportBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
         }
 
-        // Render OT Tab (from HR_Data) - Dynamic header matching
+        // Render OT Tab (from HR_Data CSV)
         const otDateBody = document.getElementById('otDateWiseBody');
         let otDateHtml = '';
         let totalOtCount = 0;
         let otDaysCount = 0;
 
-        if (otRow && otRow.c) {
-          // Build map of header label -> column index
+        if (otRow) {
           const headerMap = {};
-          if (otData && otData.cols) {
-            otData.cols.forEach((col, idx) => {
-              const lbl = String((col && col.label) ? col.label : '').trim().toLowerCase();
-              if (lbl) headerMap[lbl] = idx;
-            });
-          }
+          otHeaders.forEach((lbl, idx) => {
+            const k = normDate(lbl);
+            if (k) headerMap[k] = idx;
+          });
 
           for (let i = 0; i < CYCLE_DATES.length; i++) {
             const dateLabel = CYCLE_DATES[i];
-            const key = dateLabel.trim().toLowerCase();
-            // Match by header name first; fallback to 5 + i
+            const key = normDate(dateLabel);
             const colIndex = (headerMap[key] !== undefined) ? headerMap[key] : (5 + i);
-            const cell = otRow.c[colIndex];
-            const cellVal = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== null && cell.v !== undefined ? cell.v : '')) : '';
-            const numVal = parseFloat(String(cellVal).replace(/[^\d.-]/g, '')) || 0;
+            const rawVal = String(otRow[colIndex] || '').trim();
+            const numVal = parseFloat(rawVal.replace(/[^\d.-]/g, '')) || 0;
             const isOt = numVal > 0;
 
             if (isOt) {
@@ -395,9 +441,8 @@
           }
 
           const lastColIndex = 5 + CYCLE_DATES.length;
-          const lastCell = otRow.c[lastColIndex];
-          const sheetTotal = lastCell ? (lastCell.f || lastCell.v) : null;
-          if (sheetTotal !== null && sheetTotal !== undefined && String(sheetTotal).trim() !== '') {
+          const sheetTotal = String(otRow[lastColIndex] || '').trim();
+          if (sheetTotal !== '') {
             totalOtCount = sheetTotal;
           } else {
             totalOtCount = Number.isInteger(totalOtCount) ? totalOtCount : totalOtCount.toFixed(1);
